@@ -65,10 +65,13 @@ SKIP = {".git", ".venv", "venv", "node_modules", "build", "dist", "__pycache__"}
 
 
 def blocks(text):
-    """Yield (line number, source) for closed Python fences, including one
-    level of blockquote."""
-    lines = iter(enumerate(text.splitlines(), 1))
-    for number, line in lines:
+    """Yield closed Python fences at top level or in one explicit blockquote."""
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        number = index
         quoted = QUOTE.match(line)
         opening = quoted.group(1) if quoted else line
         match = OPEN.match(opening)
@@ -79,12 +82,15 @@ def blocks(text):
             continue
         end = re.compile(r"^ {0,3}" + fence[0] + f"{{{len(fence)},}}" + r"[ \t]*$")
         body = []
-        for _, raw in lines:
+        while index < len(lines):
+            raw = lines[index]
             if quoted:
                 continued = QUOTE.match(raw)
+                # Leave the first line outside the quote for the outer loop.
                 if not continued:
                     break
                 raw = continued.group(1)
+            index += 1
             if end.match(raw):
                 if info.strip().lower().split()[:1] in (
                     ["python"],

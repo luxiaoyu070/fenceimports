@@ -52,12 +52,19 @@ class Examples(unittest.TestCase):
         self.assertEqual((hit["line"], hit["name"]), (2, "os"))
 
     def test_outer_fence_protects_blockquote(self):
-        self.assertEqual(
-            list(scan("````md\n> ```py\n> os.getcwd()\n> ```\n````")), []
-        )
+        self.assertEqual(list(scan("````md\n> ```py\n> os.getcwd()\n> ```\n````")), [])
 
     def test_nested_blockquote_is_not_one_level(self):
         self.assertEqual(list(scan(">> ```py\n>> os.getcwd()\n>> ```")), [])
+
+    def test_unclosed_quote_preserves_next_fence(self):
+        text = "> ~~~py\n> pd.DataFrame()\n~~~python\nPath('a')\n~~~"
+        (hit,) = scan(text)
+        self.assertEqual((hit["line"], hit["name"]), (4, "Path"))
+
+    def test_quoted_outer_fence_protects_inner_example(self):
+        text = "> ~~~~markdown\n> ~~~py\n> os.getcwd()\n> ~~~\n> ~~~~"
+        self.assertEqual(list(scan(text)), [])
 
     def test_incomplete(self):
         self.assertEqual(check("torch.tensor("), [])
