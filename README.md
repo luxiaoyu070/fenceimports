@@ -42,11 +42,12 @@ JSON output is an array of objects with `path`, `line` (one-based), `name` and `
 ## What gets checked
 
 - Backtick and tilde blocks tagged `python`, `python3` or `py`. Longer outer fences can contain shorter example fences.
+- One level of Markdown blockquotes. Prefix every line, including both fences, with `>`. Reports use line numbers from the original file.
 - Common standard library names and aliases such as `Path`, `np`, `pd`, `plt` and `nn`. The full mapping is in `IMPORTS`.
 - Function arguments, assignments and imports count as bindings. Identifiers outside the mapping are ignored.
 - The Python parser and symbol table work on one block at a time. Use `--ignore NAME` for a name supplied by a shared setup cell.
 
-The output is a review aid. It does not validate import order, conditional execution or whether a package is installed. If a name appears both locally and globally, the line may point to the first local use. Invalid Python, wildcard imports, quoted Markdown blocks and unclosed fences are skipped. Files must be UTF-8.
+The output is a review aid. It does not validate import order, conditional execution or whether a package is installed. If a name appears both locally and globally, the line may point to the first local use. Invalid Python, wildcard imports, nested blockquotes and unclosed fences are skipped. Files must be UTF-8.
 
 ## Development
 
